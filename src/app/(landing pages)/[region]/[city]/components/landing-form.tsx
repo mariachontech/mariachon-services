@@ -21,10 +21,21 @@ import { Contact, Header } from "../../../../../../types"
 
 import { client } from "../../../../../../sanity/lib/client"
 
+import { validateEmail } from "../../../../../utils/utils"
+
 const formSchema = z.object({
-	name: z.string().min(1),
-	tel: z.string().min(10).max(10),
-	email: z.string().email().optional(),
+	name: z
+		.string({
+			required_error: "El nombre es obligatorio",
+		})
+		.min(2, { message: "El nombre debe tener al menos 2 letras." }),
+	tel: z
+		.string({
+			required_error: "El teléfono es obligatorio",
+		})
+		.min(10, { message: "El teléfono debe tener  10 numeros." })
+		.max(10, { message: "El teléfono debe tener 10 numeros." }),
+	email: z.string().optional(),
 	dateOfEvent: z.string(),
 	timeOfEvent: z.string(),
 })
@@ -62,6 +73,16 @@ export function LandingForm({ data, region, city, contact }: Props) {
 	// 2. Define a submit handler.
 	async function onSubmit(values: LandingValues) {
 		const toastId = toast.loading("Enviando correo...")
+
+		if (values.email !== "") {
+			const emailValid = validateEmail(values?.email as string)
+
+			if (!emailValid) {
+				toast.dismiss(toastId)
+				toast.error("Correo invalido, favor de corregir.")
+				return
+			}
+		}
 
 		const doc = {
 			_type: "leadSchema",
