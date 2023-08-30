@@ -1,0 +1,262 @@
+"use client"
+
+import * as z from "zod"
+import { useForm } from "react-hook-form"
+import { zodResolver } from "@hookform/resolvers/zod"
+import {
+	Form,
+	FormControl,
+	FormField,
+	FormItem,
+	FormLabel,
+	FormMessage,
+} from "@/components/ui/form"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { toast } from "react-hot-toast"
+import { Contact, Header } from "../../../../../../types"
+
+import { client } from "../../../../../../sanity/lib/client"
+
+const formSchema = z.object({
+	name: z.string().min(1),
+	tel: z.string().min(10).max(10),
+	email: z.string().email().optional(),
+	dateOfEvent: z.string(),
+	timeOfEvent: z.string(),
+})
+
+type LandingValues = z.infer<typeof formSchema>
+
+type Props = {
+	data: Header
+	region: string
+	city: string
+	contact?: Contact
+}
+
+export function LandingForm({ data, region, city, contact }: Props) {
+	// 1. Define your form.
+
+	const defaultValues = {
+		name: "",
+		tel: "",
+		email: "",
+		dateOfEvent: "",
+		timeOfEvent: "",
+	}
+	const form = useForm<z.infer<typeof formSchema>>({
+		resolver: zodResolver(formSchema),
+		defaultValues,
+	})
+
+	const isLoading = form.formState.isSubmitting
+
+	// 2. Define a submit handler.
+	async function onSubmit(values: LandingValues) {
+		const toastId = toast.loading("Enviando correo...")
+
+		const doc = {
+			_type: "leadSchema",
+			name: values.name,
+			tel: values.tel,
+			email: values.email,
+			date: values.dateOfEvent,
+			time: values.timeOfEvent,
+			status: ["Prospecto"],
+			region,
+			city,
+		}
+
+		const getLead = await client.fetch(
+			`*[_type == "leadSchema" && (email == $emailF || tel == $telF)][0]`,
+			{
+				emailF: values.email,
+				telF: values.tel,
+			}
+		)
+
+		let getNewOrUpdatedLead
+
+		if (!getLead) {
+			getNewOrUpdatedLead = await client.create(doc as any)
+		} else {
+			const note = [
+				{
+					style: "normal",
+					_key: "4880b347ca12",
+					markDefs: [],
+					children: [
+						{
+							_key: "206ece9dabe5",
+							_type: "span",
+							marks: [],
+							text: "Prospecto ya habia mandado mensaje...",
+						},
+					],
+					_type: "block",
+				},
+			]
+
+			getNewOrUpdatedLead =  client
+				.patch(getLead._id) // Document ID to patch
+				.set({ note }) // Shallow merge
+				.commit() // Perform the patch and return a promise
+				.then((updatedLead) => {
+					console.log("Hurray, the lead is updated! New document:")
+				})
+				.catch((err) => {
+					console.error("Oh no, the update failed: ", err.message)
+				})
+		}
+
+		if (getNewOrUpdatedLead) {
+			try {
+				const response = await fetch("/api/email/send-email", {
+					method: "POST",
+					body: JSON.stringify({ ...values, region, city }),
+				})
+				toast.dismiss(toastId)
+
+				const dataResponse = await response.json()
+
+				toast.success(dataResponse.message || "ok")
+				form.reset()
+			} catch (error) {
+				toast.error("No se pudo enviar el correo, favor de intentar más tarde.")
+			} finally {
+				form.reset()
+			}
+		}
+	}
+
+	return (
+		<div className="bg-slate-50/70 md:bg-slate-50/90 p-10 rounded-3xl ">
+			<h2 className="text-center text-2xl text-mariachon_red font-bold mb-4">
+				{data.form.title}
+			</h2>
+			<Form {...form}>
+				<form
+					onSubmit={form.handleSubmit(onSubmit)}
+					className="space-y-4 w-full"
+				>
+					<div className="flex flex-row justify-center items-center gap-2 ">
+						<div className="w-1/2">
+							<FormField
+								control={form.control}
+								name="dateOfEvent"
+								render={({ field }) => (
+									<FormItem>
+										<FormLabel className="text-black/50">Fecha</FormLabel>
+										<FormControl>
+											<Input
+												type="date"
+												placeholder="Fecha del evento"
+												{...field}
+												disabled={isLoading}
+											/>
+										</FormControl>
+
+										<FormMessage />
+									</FormItem>
+								)}
+							/>
+						</div>
+						<div className="w-1/2">
+							<FormField
+								control={form.control}
+								name="timeOfEvent"
+								render={({ field }) => (
+									<FormItem>
+										<FormLabel className="text-black/50">Hora</FormLabel>
+										<FormControl>
+											<Input
+												type="time"
+												placeholder="Hora del evento"
+												{...field}
+												disabled={isLoading}
+											/>
+										</FormControl>
+
+										<FormMessage />
+									</FormItem>
+								)}
+							/>
+						</div>
+					</div>
+					<FormField
+						control={form.control}
+						name="name"
+						render={({ field }) => (
+							<FormItem>
+								<FormLabel className="text-black/50">Nombre completo</FormLabel>
+								<FormControl>
+									<Input
+										placeholder="Nombre completo"
+										{...field}
+										disabled={isLoading}
+									/>
+								</FormControl>
+								{/* <FormDescription>
+									This is your public display name.
+								</FormDescription> */}
+								<FormMessage />
+							</FormItem>
+						)}
+					/>
+					<FormField
+						control={form.control}
+						name="tel"
+						render={({ field }) => (
+							<FormItem>
+								<FormLabel className="text-black/50">Teléfono</FormLabel>
+								<FormControl>
+									<Input
+										placeholder="Teléfono"
+										{...field}
+										disabled={isLoading}
+									/>
+								</FormControl>
+								{/* <FormDescription>
+									This is your public display name.
+								</FormDescription> */}
+								<FormMessage />
+							</FormItem>
+						)}
+					/>
+					<FormField
+						control={form.control}
+						name="email"
+						render={({ field }) => (
+							<FormItem>
+								<FormLabel className="text-black/50">Email</FormLabel>
+								<FormControl>
+									<Input
+										placeholder="Correo electrónico, opcional"
+										{...field}
+										disabled={isLoading}
+									/>
+								</FormControl>
+
+								<FormMessage />
+							</FormItem>
+						)}
+					/>
+
+					<Button
+						className="inline-block w-full rounded-xl"
+						variant={"mariachon"}
+						size={"lg"}
+						type="submit"
+						disabled={isLoading}
+					>
+						{data.form.button}
+					</Button>
+				</form>
+			</Form>
+			<p className="text-[10px] text-center text-black/90 mt-4">
+				{data.form.cover}
+			</p>
+		</div>
+	)
+}
