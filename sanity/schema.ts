@@ -3,7 +3,6 @@ import { type SchemaTypeDefinition } from "sanity"
 import blockContent from "./schemas/blockContent"
 import page from "./schemas/page"
 import author from "./schemas/author"
-import region from "./schemas/region"
 import headerSchema from "./schemas/regions/header/headerSchema"
 import section01Schema from "./schemas/regions/seccion01/section01Schema"
 import section02Schema from "./schemas/regions/seccion02/section02Schema"
@@ -27,7 +26,6 @@ export const schema: { types: SchemaTypeDefinition[] } = {
 		page,
 		author,
 		lead,
-		region,
 		blockContent,
 	],
 }
