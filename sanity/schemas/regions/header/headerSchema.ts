@@ -26,7 +26,8 @@ export default defineType({
 					type: "string",
 				}),
 				defineField({
-					title: "Cobertura",
+					title:
+						"Cobertura (Opcional, si quiere cambiar el mensaje determinado editar aquí.)",
 					name: "cover",
 					type: "string",
 				}),

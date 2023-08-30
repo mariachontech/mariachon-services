@@ -11,9 +11,12 @@ import {
 	FormLabel,
 	FormMessage,
 } from "@/components/ui/form"
+import { toast } from "react-hot-toast"
+import { SocialIcon } from "react-social-icons"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { toast } from "react-hot-toast"
+import { Separator } from "@/components/ui/separator"
+
 import { Contact, Header } from "../../../../../../types"
 
 import { client } from "../../../../../../sanity/lib/client"
@@ -30,13 +33,17 @@ type LandingValues = z.infer<typeof formSchema>
 
 type Props = {
 	data: Header
-	region: string
-	city: string
+	region?: string
+	city?: string
 	contact?: Contact
 }
 
 export function LandingForm({ data, region, city, contact }: Props) {
 	// 1. Define your form.
+
+	const urlWhatsapp = `https://wa.me/52${contact?.tel || "2215178999"}/?text=${
+		contact?.message
+	}`
 
 	const defaultValues = {
 		name: "",
@@ -64,8 +71,8 @@ export function LandingForm({ data, region, city, contact }: Props) {
 			date: values.dateOfEvent,
 			time: values.timeOfEvent,
 			status: ["Prospecto"],
-			region,
-			city,
+			region: region || "PUE",
+			city: city || "Puebla",
 		}
 
 		const getLead = await client.fetch(
@@ -98,11 +105,11 @@ export function LandingForm({ data, region, city, contact }: Props) {
 				},
 			]
 
-			getNewOrUpdatedLead =  client
+			getNewOrUpdatedLead = client
 				.patch(getLead._id) // Document ID to patch
 				.set({ note }) // Shallow merge
 				.commit() // Perform the patch and return a promise
-				.then((updatedLead) => {
+				.then(() => {
 					console.log("Hurray, the lead is updated! New document:")
 				})
 				.catch((err) => {
@@ -114,7 +121,11 @@ export function LandingForm({ data, region, city, contact }: Props) {
 			try {
 				const response = await fetch("/api/email/send-email", {
 					method: "POST",
-					body: JSON.stringify({ ...values, region, city }),
+					body: JSON.stringify({
+						...values,
+						region: region || "PUE",
+						city: city || "Puebla",
+					}),
 				})
 				toast.dismiss(toastId)
 
@@ -133,21 +144,21 @@ export function LandingForm({ data, region, city, contact }: Props) {
 	return (
 		<div className="bg-slate-50/70 md:bg-slate-50/90 p-10 rounded-3xl ">
 			<h2 className="text-center text-2xl text-mariachon_red font-bold mb-4">
-				{data.form.title}
+				{data?.form?.title}
 			</h2>
 			<Form {...form}>
 				<form
 					onSubmit={form.handleSubmit(onSubmit)}
 					className="space-y-4 w-full"
 				>
-					<div className="flex flex-row justify-center items-center gap-2 ">
+					<div className="flex flex-row justify-center items-center md:gap-2  gap-1 ">
 						<div className="w-1/2">
 							<FormField
 								control={form.control}
 								name="dateOfEvent"
 								render={({ field }) => (
 									<FormItem>
-										<FormLabel className="text-black/50">Fecha</FormLabel>
+										<FormLabel className="text-black/50 ">Fecha</FormLabel>
 										<FormControl>
 											<Input
 												type="date"
@@ -189,7 +200,9 @@ export function LandingForm({ data, region, city, contact }: Props) {
 						name="name"
 						render={({ field }) => (
 							<FormItem>
-								<FormLabel className="text-black/50">Nombre completo</FormLabel>
+								<FormLabel className="text-black/50 hidden md:flex">
+									Nombre completo
+								</FormLabel>
 								<FormControl>
 									<Input
 										placeholder="Nombre completo"
@@ -209,7 +222,9 @@ export function LandingForm({ data, region, city, contact }: Props) {
 						name="tel"
 						render={({ field }) => (
 							<FormItem>
-								<FormLabel className="text-black/50">Teléfono</FormLabel>
+								<FormLabel className="text-black/50 hidden md:flex">
+									Teléfono
+								</FormLabel>
 								<FormControl>
 									<Input
 										placeholder="Teléfono"
@@ -229,7 +244,9 @@ export function LandingForm({ data, region, city, contact }: Props) {
 						name="email"
 						render={({ field }) => (
 							<FormItem>
-								<FormLabel className="text-black/50">Email</FormLabel>
+								<FormLabel className="text-black/50 hidden md:flex">
+									Email
+								</FormLabel>
 								<FormControl>
 									<Input
 										placeholder="Correo electrónico, opcional"
@@ -250,12 +267,28 @@ export function LandingForm({ data, region, city, contact }: Props) {
 						type="submit"
 						disabled={isLoading}
 					>
-						{data.form.button}
+						{data?.form?.button}
 					</Button>
+
+					<Separator />
+
+					<div className="flex flex-row justify-center items-center  gap-2 ">
+						<p className="text-mariachon_red font-bold">Mensaje directo: </p>
+						<SocialIcon
+							url={urlWhatsapp || ""}
+							fgColor="gray"
+							bgColor="transparent"
+							style={{ height: 70, width: 70 }}
+							network="whatsapp"
+							target="_blank"
+						/>
+					</div>
 				</form>
 			</Form>
 			<p className="text-[10px] text-center text-black/90 mt-4">
-				{data.form.cover}
+				{data?.form?.cover
+					? data?.form?.cover
+					: `Covertura en la ciudad de ${city}, ${region}`}
 			</p>
 		</div>
 	)
