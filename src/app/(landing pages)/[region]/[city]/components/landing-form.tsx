@@ -1,5 +1,6 @@
 "use client"
 
+import { useRef, useState } from "react"
 import * as z from "zod"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
@@ -11,17 +12,20 @@ import {
 	FormLabel,
 	FormMessage,
 } from "@/components/ui/form"
-import { toast } from "react-hot-toast"
+import { ToastIcon, toast } from "react-hot-toast"
 import { SocialIcon } from "react-social-icons"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Separator } from "@/components/ui/separator"
+import ReCAPTCHA from "react-google-recaptcha"
 
 import { Contact, Header } from "../../../../../../types"
 
 import { client } from "../../../../../../sanity/lib/client"
 
 import { validateEmail } from "../../../../../utils/utils"
+
+import { verifyCaptcha } from "../../../../../utils/ServerAction"
 
 const formSchema = z.object({
 	name: z
@@ -71,8 +75,12 @@ export function LandingForm({ data, region, city, contact }: Props) {
 	const isLoading = form.formState.isSubmitting
 
 	// 2. Define a submit handler.
+
+	const [dataLead, setDataLead] = useState({})
+	let toastId: any
 	async function onSubmit(values: LandingValues) {
-		const toastId = toast.loading("Enviando correo...")
+		toastId = toast.loading("Enviando correo...")
+		setLoading(true)
 
 		if (values.email !== "") {
 			const emailValid = validateEmail(values?.email as string)
@@ -80,9 +88,22 @@ export function LandingForm({ data, region, city, contact }: Props) {
 			if (!emailValid) {
 				toast.dismiss(toastId)
 				toast.error("Correo invalido, favor de corregir.")
+				setLoading(false)
+
 				return
 			}
 		}
+
+		setDataLead({
+			...values,
+		})
+
+		recaptchaRef?.current?.execute()
+		toast.dismiss(toastId)
+	}
+
+	const saveDataAndSendEmail = async (values: LandingValues) => {
+		toastId = toast.loading("Enviando correo...")
 
 		const doc = {
 			_type: "leadSchema",
@@ -135,6 +156,7 @@ export function LandingForm({ data, region, city, contact }: Props) {
 				})
 				.catch((err) => {
 					console.error("Oh no, the update failed: ", err.message)
+					setLoading(false)
 				})
 		}
 
@@ -158,9 +180,35 @@ export function LandingForm({ data, region, city, contact }: Props) {
 				toast.error("No se pudo enviar el correo, favor de intentar más tarde.")
 			} finally {
 				form.reset()
+				setLoading(false)
 			}
 		}
 	}
+	const recaptchaRef = useRef<ReCAPTCHA>(null)
+	const [loading, setLoading] = useState<boolean>(false)
+
+	async function onReCAPTCHAChange(token: string | null) {
+		// Server function to verify captcha
+		toastId = toast.loading("Enviando correo...")
+
+		verifyCaptcha(token)
+			.then(() => {
+				console.log("Verified captcha", token)
+				toast.dismiss(toastId)
+
+				saveDataAndSendEmail(dataLead as LandingValues)
+			})
+			.catch(() => {
+				toast.error("Algo paso, favor de intentar más tarde.")
+				console.log("Failed captcha")
+			})
+			.finally(() => {
+				setDataLead({})
+				setLoading(false)
+			})
+	}
+
+	console.log(isLoading, loading, "Cargando")
 
 	return (
 		<div className="bg-slate-50/70 md:bg-slate-50/90 p-10 rounded-3xl ">
@@ -172,6 +220,12 @@ export function LandingForm({ data, region, city, contact }: Props) {
 					onSubmit={form.handleSubmit(onSubmit)}
 					className="space-y-4 w-full"
 				>
+					<ReCAPTCHA
+						ref={recaptchaRef}
+						size="invisible"
+						sitekey={process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY as string}
+						onChange={onReCAPTCHAChange}
+					/>
 					<div className="flex flex-row justify-center items-center md:gap-2  gap-1 ">
 						<div className="w-1/2">
 							<FormField
@@ -185,7 +239,7 @@ export function LandingForm({ data, region, city, contact }: Props) {
 												type="date"
 												placeholder="Fecha del evento"
 												{...field}
-												disabled={isLoading}
+												disabled={isLoading || loading}
 											/>
 										</FormControl>
 
@@ -206,7 +260,7 @@ export function LandingForm({ data, region, city, contact }: Props) {
 												type="time"
 												placeholder="Hora del evento"
 												{...field}
-												disabled={isLoading}
+												disabled={isLoading || loading}
 											/>
 										</FormControl>
 
@@ -228,7 +282,7 @@ export function LandingForm({ data, region, city, contact }: Props) {
 									<Input
 										placeholder="Nombre completo"
 										{...field}
-										disabled={isLoading}
+										disabled={isLoading || loading}
 									/>
 								</FormControl>
 								{/* <FormDescription>
@@ -250,7 +304,7 @@ export function LandingForm({ data, region, city, contact }: Props) {
 									<Input
 										placeholder="Teléfono"
 										{...field}
-										disabled={isLoading}
+										disabled={isLoading || loading}
 									/>
 								</FormControl>
 								{/* <FormDescription>
@@ -272,7 +326,7 @@ export function LandingForm({ data, region, city, contact }: Props) {
 									<Input
 										placeholder="Correo electrónico, opcional"
 										{...field}
-										disabled={isLoading}
+										disabled={isLoading || loading}
 									/>
 								</FormControl>
 
@@ -286,7 +340,7 @@ export function LandingForm({ data, region, city, contact }: Props) {
 						variant={"mariachon"}
 						size={"lg"}
 						type="submit"
-						disabled={isLoading}
+						disabled={isLoading || loading}
 					>
 						{data?.form?.button}
 					</Button>
