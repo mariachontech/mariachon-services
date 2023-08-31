@@ -1,6 +1,9 @@
-"use server"
+import { NextRequest, NextResponse } from "next/server"
 
-export async function verifyCaptcha(token: string | null) {
+export async function POST(request: NextRequest) {
+	const body = await request.json()
+	const { token } = body
+
 	const res = await fetch(
 		`https://www.google.com/recaptcha/api/siteverify?secret=${process.env.RECAPTCHA_SECRET_KEY}&response=${token}`,
 		{
@@ -14,8 +17,13 @@ export async function verifyCaptcha(token: string | null) {
 	const captchaValidation = await res.json()
 
 	if (captchaValidation.success) {
-		return "success!"
+		return NextResponse.json(
+			{ succes: true },
+			{
+				status: 200,
+			}
+		)
 	} else {
-		throw new Error("Failed Captcha")
+		throw new NextResponse("Internal error", { status: 500 })
 	}
 }

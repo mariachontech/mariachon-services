@@ -12,7 +12,7 @@ import {
 	FormLabel,
 	FormMessage,
 } from "@/components/ui/form"
-import { ToastIcon, toast } from "react-hot-toast"
+import { toast } from "react-hot-toast"
 import { SocialIcon } from "react-social-icons"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -24,8 +24,6 @@ import { Contact, Header } from "../../../../../../types"
 import { client } from "../../../../../../sanity/lib/client"
 
 import { validateEmail } from "../../../../../utils/utils"
-
-import { verifyCaptcha } from "../../../../../utils/ServerAction"
 
 const formSchema = z.object({
 	name: z
@@ -191,24 +189,42 @@ export function LandingForm({ data, region, city, contact }: Props) {
 		// Server function to verify captcha
 		toastId = toast.loading("Enviando correo...")
 
-		verifyCaptcha(token)
-			.then(() => {
+		try {
+			const verifyCaptcha = await fetch("/api/register", {
+				method: "POST",
+				body: JSON.stringify({ token }),
+			})
+
+			const verify = await verifyCaptcha.json()
+
+
+			if (verify) {
 				console.log("Verified captcha", token)
 				toast.dismiss(toastId)
 
 				saveDataAndSendEmail(dataLead as LandingValues)
-			})
-			.catch(() => {
-				toast.error("Algo paso, favor de intentar más tarde.")
-				console.log("Failed captcha")
-			})
-			.finally(() => {
-				setDataLead({})
-				setLoading(false)
-			})
+			}
+		} catch (error) {
+			toast.error("Algo paso, favor de intentar más tarde.")
+		} finally {
+			setDataLead({})
+			setLoading(false)
+		}
+
+		// verifyCaptcha(token)
+		// 	.then(() => {
+
+		// 	})
+		// 	.catch(() => {
+		// 		toast.error("Algo paso, favor de intentar más tarde.")
+		// 		console.log("Failed captcha")
+		// 	})
+		// 	.finally(() => {
+		// 		setDataLead({})
+		// 		setLoading(false)
+		// 	})
 	}
 
-	console.log(isLoading, loading, "Cargando")
 
 	return (
 		<div className="bg-slate-50/70 md:bg-slate-50/90 p-10 rounded-3xl ">
