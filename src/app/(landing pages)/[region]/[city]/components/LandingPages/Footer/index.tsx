@@ -13,7 +13,7 @@ type Props = {
 
 const FooterLanding = ({ data, socials, contact, region, city }: Props) => {
 	const urlWhatsapp =
-		contact?.message !== ""
+		contact?.message 
 			? `https://wa.me/52${contact?.tel}/?text=${contact?.message}`
 			: `https://wa.me/52${contact?.tel}/?text=Informes de sus servicios de la ciudad ${city}, ${region}`
 	return (

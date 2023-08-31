@@ -54,7 +54,7 @@ type Props = {
 export function LandingForm({ data, region, city, contact }: Props) {
 	// 1. Define your form.
 
-	const urlWhatsapp = contact?.message !== ""
+	const urlWhatsapp = contact?.message
 		? `https://wa.me/52${contact?.tel}/?text=${contact?.message}`
 		: `https://wa.me/52${contact?.tel}/?text=Informes de sus servicios de la ciudad ${city}, ${region}`
 
