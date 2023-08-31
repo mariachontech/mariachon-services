@@ -85,7 +85,13 @@ const page = async ({
 			<Section01 data={secion1} />
 			<Section02 data={secion2} />
 			<Dispo data={dispo} />
-			<FooterLanding data={footer} socials={socialsNet} contact={contact} />
+			<FooterLanding
+				data={footer}
+				socials={socialsNet}
+				contact={contact}
+				region={region}
+				city={city}
+			/>
 		</>
 	)
 }

@@ -54,9 +54,9 @@ type Props = {
 export function LandingForm({ data, region, city, contact }: Props) {
 	// 1. Define your form.
 
-	const urlWhatsapp = `https://wa.me/52${contact?.tel || "2215178999"}/?text=${
-		contact?.message
-	}`
+	const urlWhatsapp = contact?.message
+		? `https://wa.me/52${contact?.tel}/?text=${contact?.message}`
+		: `https://wa.me/52${contact?.tel}/?text=Informes de sus servicios de la ciudad ${city}, ${region}`
 
 	const defaultValues = {
 		name: "",
@@ -197,11 +197,10 @@ export function LandingForm({ data, region, city, contact }: Props) {
 
 			const verify = await verifyCaptcha.json()
 
-
 			if (verify) {
 				console.log("Verified captcha", token)
 				toast.dismiss(toastId)
-				
+
 				saveDataAndSendEmail(dataLead as LandingValues)
 				//setLoading(false)
 			}
@@ -224,7 +223,6 @@ export function LandingForm({ data, region, city, contact }: Props) {
 		// 		setLoading(false)
 		// 	})
 	}
-
 
 	return (
 		<div className="bg-slate-50/70 md:bg-slate-50/90 p-10 rounded-3xl ">

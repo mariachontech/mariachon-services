@@ -7,10 +7,14 @@ type Props = {
 	data: Footer
 	contact: Contact
 	socials?: Author[]
+	region?: string
+	city?: string
 }
 
-const FooterLanding = ({ data, socials, contact }: Props) => {
-	const urlWhatsapp = `https://wa.me/52${contact?.tel}/?text=${contact?.message}`
+const FooterLanding = ({ data, socials, contact, region, city }: Props) => {
+	const urlWhatsapp = contact?.message
+		? `https://wa.me/52${contact?.tel}/?text=${contact?.message}`
+		: `https://wa.me/52${contact?.tel}/?text=Informes de sus servicios de la ciudad ${city}, ${region}`
 	return (
 		<div className="w-full h-[50vh] bg-white flex flex-col justify-end	">
 			<div className=" flex justify-center xl:justify-start xl:ml-20 xl:mb-20 items-center mb-8">
