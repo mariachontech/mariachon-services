@@ -201,14 +201,14 @@ export function LandingForm({ data, region, city, contact }: Props) {
 			if (verify) {
 				console.log("Verified captcha", token)
 				toast.dismiss(toastId)
-
+				
 				saveDataAndSendEmail(dataLead as LandingValues)
+				//setLoading(false)
 			}
 		} catch (error) {
 			toast.error("Algo paso, favor de intentar más tarde.")
 		} finally {
 			setDataLead({})
-			setLoading(false)
 		}
 
 		// verifyCaptcha(token)
