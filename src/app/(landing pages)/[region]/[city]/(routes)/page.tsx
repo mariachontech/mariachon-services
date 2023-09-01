@@ -67,9 +67,7 @@ export async function generateMetadata(
 		region,
 		city
 	)
-	const landingdata = landingdataArray[0]
-
-	console.log(landingdata, "landingdata")
+	const landingdata = await landingdataArray[0]
 
 	// optionally access and extend (rather than replace) parent metadata
 	const previousImages = (await parent).openGraph?.images || []
@@ -77,30 +75,16 @@ export async function generateMetadata(
 	return {
 		title: `Mariachon: Mariachis en ${landingdata?.city}, ${landingdata?.region}.`,
 		openGraph: {
-			title: `Mariachon: Mariachis en ${landingdata?.city}, ${landingdata?.region}.`,
-			description:
-				"Somos una compañía que une la creatividad del entretenimiento, la efectividad del marketing, y la magia de la tecnología para crear experiencias innovadoras para tu empresa.",
-			url: `https://mariachon.com.mx/${landingdata?.region}/${landingdata?.city}`,
-			siteName: "Mariachon",
 			images: [
-				{
-					url: landingdata?.mainImage?.asset
-						? urlForImage(landingdata?.mainImage).url()
-						: "/images/Mariachispuebla.png",
-					width: 800,
-					height: 600,
-				},
-				{
-					url: landingdata?.mainImage?.asset
-						? urlForImage(landingdata?.mainImage).url()
-						: "/images/Mariachispuebla.png",
-					width: 1800,
-					height: 1600,
-					alt: landingdata?.mainImage?.alt || "Mariachon",
-				},
+				landingdata?.mainImage?.asset
+					? urlForImage(landingdata?.mainImage).url()
+					: "/images/Mariachispuebla.png",
+
+				landingdata?.mainImage?.asset
+					? urlForImage(landingdata?.mainImage).url()
+					: "/images/Mariachispuebla.png",
+				...previousImages,
 			],
-			locale: "es_MX",
-			type: "website",
 		},
 	}
 }
