@@ -69,8 +69,10 @@ export async function generateMetadata(
 	)
 	const landingdata = landingdataArray[0]
 
+	console.log(landingdata, "landingdata")
+
 	// optionally access and extend (rather than replace) parent metadata
-	//const previousImages = (await parent).openGraph?.images || []
+	const previousImages = (await parent).openGraph?.images || []
 
 	return {
 		title: `Mariachon: Mariachis en ${landingdata?.city}, ${landingdata?.region}.`,

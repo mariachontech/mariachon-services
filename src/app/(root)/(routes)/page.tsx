@@ -1,4 +1,3 @@
-import Head from "next/head"
 import Hero from "@/components/Hero"
 import Entertaiment from "@/components/Entertaiment"
 import Inform from "@/components/Inform"
@@ -7,11 +6,6 @@ import Footer from "@/components/Footer"
 export default function Home() {
 	return (
 		<main className="w-screen  text-center bg-[#010A30] flex flex-col justify-center items-center">
-			<Head>
-				<title>Mariachon</title>
-				<link rel="icon" href="/images/mariachon.png" type="image/svg+xml" />
-				<meta property="og:image" content={"/images/mariachon.png"} />
-			</Head>
 			<Hero />
 			<section id="entretenimiento">
 				<Entertaiment
