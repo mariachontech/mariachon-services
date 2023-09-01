@@ -42,7 +42,7 @@ export async function generateMetadata(
 	)[0]
 
 	// optionally access and extend (rather than replace) parent metadata
-	const previousImages = (await parent).openGraph?.images || []
+	//const previousImages = (await parent).openGraph?.images || []
 
 	return {
 		title: `Mariachon: Mariachis en ${landingdata?.city}, ${landingdata?.region}.`,
@@ -54,21 +54,20 @@ export async function generateMetadata(
 			siteName: "Mariachon",
 			images: [
 				{
-					url: landingdata?.mainImage
+					url: landingdata?.mainImage?.asset
 						? urlForImage(landingdata?.mainImage).url()
 						: "/images/Mariachispuebla.png",
 					width: 800,
 					height: 600,
 				},
 				{
-					url: landingdata?.mainImage
+					url: landingdata?.mainImage.asset
 						? urlForImage(landingdata?.mainImage).url()
 						: "/images/Mariachispuebla.png",
 					width: 1800,
 					height: 1600,
 					alt: landingdata?.mainImage?.alt || "Mariachon",
 				},
-				...previousImages,
 			],
 			locale: "es_MX",
 			type: "website",
