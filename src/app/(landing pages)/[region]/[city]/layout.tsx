@@ -61,7 +61,7 @@ export async function generateMetadata(
 					height: 600,
 				},
 				{
-					url: landingdata?.mainImage.asset
+					url: landingdata?.mainImage?.asset
 						? urlForImage(landingdata?.mainImage).url()
 						: "/images/Mariachispuebla.png",
 					width: 1800,
