@@ -9,8 +9,16 @@ import Section02 from "../components/LandingPages/Section02"
 import Dispo from "../components/LandingPages/Dispo"
 import FooterLanding from "../components/LandingPages/Footer"
 import { LandingForm } from "../components/landing-form"
+import { urlForImage } from "../../../../../../sanity/lib/image"
 
-type Props = {}
+import { Metadata, ResolvingMetadata } from "next"
+
+type Props = {
+	params: {
+		region: string
+		city: string
+	}
+}
 
 export const dynamicParams = true
 
@@ -45,6 +53,54 @@ const getPageByRegionAndCity = async (region: string, city: string) => {
 		},
 		{ cache: "no-store" }
 	)
+}
+
+export async function generateMetadata(
+	{ params }: Props,
+	parent: ResolvingMetadata
+): Promise<Metadata> {
+	// read route params
+	const { region, city } = params
+
+	// fetch data
+	const landingdataArray: DataPage[] = await getPageByRegionAndCity(
+		region,
+		city
+	)
+	const landingdata = landingdataArray[0]
+
+	// optionally access and extend (rather than replace) parent metadata
+	//const previousImages = (await parent).openGraph?.images || []
+
+	return {
+		title: `Mariachon: Mariachis en ${landingdata?.city}, ${landingdata?.region}.`,
+		openGraph: {
+			title: `Mariachon: Mariachis en ${landingdata?.city}, ${landingdata?.region}.`,
+			description:
+				"Somos una compañía que une la creatividad del entretenimiento, la efectividad del marketing, y la magia de la tecnología para crear experiencias innovadoras para tu empresa.",
+			url: `https://mariachon.com.mx/${landingdata?.region}/${landingdata?.city}`,
+			siteName: "Mariachon",
+			images: [
+				{
+					url: landingdata?.mainImage?.asset
+						? urlForImage(landingdata?.mainImage).url()
+						: "/images/Mariachispuebla.png",
+					width: 800,
+					height: 600,
+				},
+				{
+					url: landingdata?.mainImage?.asset
+						? urlForImage(landingdata?.mainImage).url()
+						: "/images/Mariachispuebla.png",
+					width: 1800,
+					height: 1600,
+					alt: landingdata?.mainImage?.alt || "Mariachon",
+				},
+			],
+			locale: "es_MX",
+			type: "website",
+		},
+	}
 }
 
 const page = async ({
