@@ -75,25 +75,34 @@ export async function generateMetadata(
 	return {
 		title: `Mariachon: Mariachis en ${landingdata?.city}, ${landingdata?.region}.`,
 		openGraph: {
+			title: `Mariachon: Mariachis en ${landingdata?.city}, ${landingdata?.region}.`,
+			description:
+				"Mariachon es una empresa de mariachis que busca la mejor forma de hacerle la vida de sus clientes, en el mejor momento",
+			url: `https://mariachon.com.mx/${region}/${city}`,
 			images: [
-				landingdata?.mainImage?.asset
-					? urlForImage(landingdata?.mainImage).url()
-					: "/images/Mariachispuebla.png",
+				{
+					url: landingdata?.mainImage?.asset
+						? urlForImage(landingdata?.mainImage).url()
+						: "/images/Mariachispuebla.png",
+					width: 800,
+					height: 600,
+				},
+				{
+					url: landingdata?.mainImage?.asset
+						? urlForImage(landingdata?.mainImage).url()
+						: "/images/Mariachispuebla.png",
+					width: 1800,
+					height: 1600,
+					alt: "Mariachon",
+				},
 
-				landingdata?.mainImage?.asset
-					? urlForImage(landingdata?.mainImage).url()
-					: "/images/Mariachispuebla.png",
 				...previousImages,
 			],
 		},
 	}
 }
 
-const page = async ({
-	params: { region, city },
-}: {
-	params: { region: string; city: string }
-}) => {
+const page = async ({ params: { region, city } }: Props) => {
 	const data: DataPage[] = await getPageByRegionAndCity(region, city)
 
 	const {
