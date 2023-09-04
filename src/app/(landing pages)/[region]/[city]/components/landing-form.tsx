@@ -377,7 +377,7 @@ export function LandingForm({ data, region, city, contact }: Props) {
 			<p className="text-[10px] text-center text-black/90 mt-4">
 				{data?.form?.cover
 					? data?.form?.cover
-					: `Covertura en la ciudad de ${city}, ${region}`}
+					: `Cobertura en la ciudad de ${city}, ${region}`}
 			</p>
 		</div>
 	)
