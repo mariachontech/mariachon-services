@@ -44,8 +44,8 @@ const Footer = (props: Props) => {
               className="mx-1"
               key={social.id}
               url={social?.url}
-              fgColor="transparent"
-              bgColor="gray"
+              fgColor="gray"
+              bgColor="transparent"
               target="_blank"
             />
           ))}

@@ -20,6 +20,7 @@ const FooterLanding = ({ data, socials, contact, region, city }: Props) => {
       <div className=" flex justify-center xl:justify-start xl:ml-20 xl:mb-20 items-center mb-8">
         {socials?.map((social) => (
           <SocialIcon
+            className="mr-1 "
             key={social?._id}
             url={social?.urlSocial}
             fgColor="gray"
@@ -31,8 +32,8 @@ const FooterLanding = ({ data, socials, contact, region, city }: Props) => {
         ))}
         <SocialIcon
           url={urlWhatsapp || ""}
-          fgColor="gray"
           bgColor="transparent"
+          fgColor="gray"
           style={{ height: 70, width: 70 }}
           network="whatsapp"
           target="_blank"
