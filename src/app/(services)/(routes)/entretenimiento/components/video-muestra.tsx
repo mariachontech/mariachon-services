@@ -10,7 +10,7 @@ const VideoMuestra = ({ setVisibleVideo }: Props) => {
     <div className="relative flex flex-col justify-around items-center w-screen h-screen bg-black">
       <Image
         className="object-contain md:object-cover"
-        src={"/images/mariachon-Video.png"}
+        src={"/images/Mariachon-Video.png"}
         alt="video"
         fill
       />
