@@ -4,7 +4,7 @@ import SelectCity from "../components/SelectCity"
 
 export default defineType({
 	name: "page",
-	title: "Pagina de inicio",
+	title: "Paginas de inicio",
 	type: "document",
 	fields: [
 		defineField({

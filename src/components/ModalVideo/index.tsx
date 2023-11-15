@@ -50,7 +50,7 @@ const ModalVideo = (props: Props) => {
               key={video?.urlVideo || "2132"}
               src={
                 video?.urlVideo ||
-                "https://res.cloudinary.com/dx3lrglfp/video/upload/v1673491551/Pages/mariachijuvenil/videos/malague%C3%B1a_rfg31j.mp4"
+                "https://res.cloudinary.com/djh8swesy/video/upload/v1700087379/Mariachon/videos/Internacional_Mariachi_Puebla_y_Mariachi_Alma_Ranchera___Carmentea___Puebla_xoeaja.mp4"
               }
               type="video/mp4"
             />
