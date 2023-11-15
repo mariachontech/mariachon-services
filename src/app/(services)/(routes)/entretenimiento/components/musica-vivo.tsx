@@ -10,7 +10,7 @@ const MusicaEnVivo = (props: Props) => {
       <div className=" relative w-full md:w-1/2 h-screen">
         <Image
           className="object-cover"
-          src={"/images/Mariachon-enter.png"}
+          src={"/images/Mariachon-vivo.png"}
           alt="Mariachon Enter"
           fill
         />
