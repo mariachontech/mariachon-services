@@ -66,10 +66,10 @@ const Hero = ({ isSubmenu }: Props) => {
       </h1>
       {isSubmenu && (
         <div className="pt-5">
-          <a href="/#entretenimiento">
+          <a href="/entretenimiento">
             <button className="heroButton">Entretenimiento</button>
           </a>
-          <a href="/#mariachis">
+          <a href="/entretenimiento/mariachis">
             <button className="heroButton">Mariachis</button>
           </a>
           <a href="/#marketing">
