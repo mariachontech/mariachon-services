@@ -52,6 +52,8 @@ module.exports = {
 				},
 				mariachon_red: "#96090C",
 				mariachon_orange: "#E66400",
+				mariachon_blue: "#010A30",
+				mariachon_blue_light: "#05117F"
 			},
 			borderRadius: {
 				lg: "var(--radius)",

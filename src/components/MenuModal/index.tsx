@@ -20,11 +20,11 @@ const menuItems = [
   {
     id: 3,
     name: "Marketing",
-    url: "/#marketing",
+    url: "/marketing",
   },
   {
     id: 4,
-    name: "Diseño web",
+    name: "Tecnologías",
     url: "/#diseño-web",
   },
 ];
@@ -65,7 +65,7 @@ const MenuModal = (props: Props) => {
           transition={{
             duration: 1.5,
           }}
-          className="absolute w-11/12 h-5/6 bg-[#E66400] text-white blur-0  z-50 flex flex-col justify-center items-center gap-4"
+          className="absolute w-11/12 h-5/6 bg-mariachon_orange text-white blur-0  z-50 flex flex-col justify-center items-center gap-4"
         >
           <div
             className="absolute top-0 right-3 text-2xl cursor-pointer"

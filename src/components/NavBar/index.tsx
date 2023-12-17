@@ -1,16 +1,22 @@
+"use client";
 import Image from "next/image";
-import React from "react";
+import React, { useState } from "react";
 import { ImageLocal } from "../../../types";
 import { urlForImage } from "../../../sanity/lib/image";
+import MenuModal from "../MenuModal";
 
 type Props = {
   logo?: ImageLocal;
 };
 
 const NavBar = ({ logo }: Props) => {
+  const [visible, setVisible] = useState(false);
   return (
-    <div className="w-screen flex justify-end  items-center mt-4 pr-5">
-      <div className="relative w-[40px] h-[20px] md:w-[83px] md:h-[36px] ">
+    <div className="w-screen flex justify-end  items-center pt-4 pr-5">
+      <div
+        className="relative w-[40px] h-[20px] md:w-[83px] md:h-[36px] "
+        onClick={() => setVisible(!visible)}
+      >
         <Image
           className="object-cover cursor-pointer"
           src={logo?.asset ? urlForImage(logo).url() : "/images/pastelmenu.png"}
@@ -18,6 +24,7 @@ const NavBar = ({ logo }: Props) => {
           fill
         />
       </div>
+      <MenuModal visible={visible} setVisible={setVisible} />
     </div>
   );
 };
