@@ -9,7 +9,7 @@ type Props = {};
 const Filosofia = (props: Props) => {
   return (
     <section className="w-full h-screen flex flex-col md:flex-row items-center justify-evenly bg-mariachon_blue_light ">
-      <div className="flex flex-col items-center justify-center w-11/12 md:w-1/2 h-1/2 md:h-screen gap-10 md:gap-14">
+      <div className="flex flex-col items-center justify-center w-11/12 md:w-1/2 h-1/2 md:h-screen gap-6 md:gap-14">
         <motion.div
           initial={{
             y: -200,
@@ -28,7 +28,7 @@ const Filosofia = (props: Props) => {
           }}
           transition={{ duration: 1 }}
           whileInView={{ opacity: 1, x: 0 }}
-          className={`text-5xl md:text-7xl w-11/12 md:w-1/2 px-2 text-white text-start tracking-[14px] ${comfortaa.className} `}
+          className={`text-[42px] md:text-7xl w-11/12 md:w-1/2 px-2 text-white text-start tracking-[14px] ${comfortaa.className} `}
         >
           Nuestra <br /> Filosofía
         </motion.h3>
