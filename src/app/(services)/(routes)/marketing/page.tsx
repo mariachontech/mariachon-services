@@ -11,7 +11,7 @@ type Props = {};
 
 const MariketingPage = (props: Props) => {
   return (
-    <>
+    <div className="w-screen overflow-hidden">
       <HeroMarketing />
       <BuildBranding />
 
@@ -20,7 +20,7 @@ const MariketingPage = (props: Props) => {
 
       <NextStep />
       <Footer />
-    </>
+    </div>
   );
 };
 

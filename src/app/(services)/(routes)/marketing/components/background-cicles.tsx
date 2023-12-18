@@ -18,7 +18,7 @@ function BackGrounCircles({}: Props) {
       transition={{
         duration: 2.5,
       }}
-      className=" relative  flex justify-center items-center"
+      className=" relative  flex justify-center items-center "
     >
       <div className="absolute border border-mariachon-orange rounded-full opacity-20 h-[50vh] w-[70vw]  md:h-[50vh] md:w-[50vh]  mt-80 md:mt-48 animate-pulse" />
       <div className="absolute border border-[#D9D9D9] rounded-full h-[60vh] w-[80vw] md:h-[65vh] md:w-[65vh] mt-80 md:mt-48" />

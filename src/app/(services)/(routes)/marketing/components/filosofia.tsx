@@ -28,7 +28,7 @@ const Filosofia = (props: Props) => {
           }}
           transition={{ duration: 1 }}
           whileInView={{ opacity: 1, x: 0 }}
-          className={`text-5xl md:text-7xl w-10/12 md:w-1/2  text-white text-start tracking-[14px] ${comfortaa.className} `}
+          className={`text-5xl md:text-7xl w-11/12 md:w-1/2 px-2 text-white text-start tracking-[14px] ${comfortaa.className} `}
         >
           Nuestra <br /> Filosofía
         </motion.h3>

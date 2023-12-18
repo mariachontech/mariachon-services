@@ -8,7 +8,7 @@ type Props = {};
 
 const HeroMarketing = (props: Props) => {
   return (
-    <header className="bg-[#E66400] w-[100vw] h-[100vh] flex flex-col justify-center items-center gap-4">
+    <header className=" bg-[#E66400] w-[100vw] h-[100vh] flex flex-col justify-center items-center gap-4 ">
       <NavBar />
       <BackGrounCircles />
       <div>
