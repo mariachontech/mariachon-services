@@ -8,7 +8,7 @@ type Props = {};
 
 const Filosofia = (props: Props) => {
   return (
-    <section className="w-full h-screen flex flex-col md:flex-row items-center justify-evenly bg-mariachon_blue_light ">
+    <section className="w-full h-auto  md:h-screen flex flex-col md:flex-row items-center justify-between gap-8 md:gap-0 py-20 md:justify-evenly bg-mariachon_blue_light ">
       <div className="flex flex-col items-center justify-center w-11/12 md:w-1/2 h-1/2 md:h-screen gap-6 md:gap-14">
         <motion.div
           initial={{
