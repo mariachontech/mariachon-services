@@ -1,13 +1,24 @@
+import Analytics from "@/components/gtmComponent";
+import { Suspense } from "react";
+
 type Props = {
-	params: {
-		region: string
-		city: string
-	}
-	children: React.ReactNode
-}
+  params: {
+    region: string;
+    city: string;
+  };
+  children: React.ReactNode;
+};
 
 const LadingLayout = ({ params, children }: Props) => {
-	return <>{children}</>
-}
+  return (
+    <>
+      <Suspense>
+        <Analytics />
+      </Suspense>
 
-export default LadingLayout
+      {children}
+    </>
+  );
+};
+
+export default LadingLayout;
