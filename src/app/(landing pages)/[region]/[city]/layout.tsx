@@ -11,13 +11,13 @@ type Props = {
 
 const LadingLayout = ({ params, children }: Props) => {
   return (
-    <>
+    <body>
       <Suspense>
         <Analytics />
       </Suspense>
 
       {children}
-    </>
+    </body>
   );
 };
 
