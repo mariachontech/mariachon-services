@@ -1,5 +1,5 @@
-import Analytics from "@/components/gtmComponent";
-import { Suspense } from "react";
+// import Analytics from "@/components/gtmComponent";
+// import { Suspense } from "react";
 
 type Props = {
   params: {
@@ -12,9 +12,9 @@ type Props = {
 const LadingLayout = ({ params, children }: Props) => {
   return (
     <body>
-      <Suspense>
+      {/* <Suspense>
         <Analytics />
-      </Suspense>
+      </Suspense> */}
 
       {children}
     </body>
