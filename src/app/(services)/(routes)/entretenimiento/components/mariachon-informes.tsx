@@ -4,6 +4,8 @@ import React from "react";
 type Props = {};
 
 const MariachonInformes = (props: Props) => {
+  const urlWhatsapp = `https://wa.me/522224617225/?text=Informes de sus servicios`;
+
   return (
     <div className="w-screen h-screen md:h-[60vh] flex flex-col justify-center items-center gap-20">
       <div className="flex flex-col md:flex-row justify-around items-center gap-10  ">
@@ -23,7 +25,7 @@ const MariachonInformes = (props: Props) => {
         </p>
       </div>
 
-      <a href="http://www.mariachon.com" target="_blank">
+      <a href={urlWhatsapp} target="_blank">
         <ButtonCTO text="Más informes" onClick={() => {}} />
       </a>
     </div>
