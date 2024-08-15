@@ -12,8 +12,8 @@ export async function POST(request: NextRequest) {
 
 	let emailToSend =
 		dataSend.email === ""
-			? ["informes@mariachon.com"]
-			: ["informes@mariachon.com", dataSend.email]
+			? ["mariachonapp@gmail.com"]
+			: ["mariachonapp@gmail.com", dataSend.email]
 
 	const msg = {
 		to: emailToSend, // Change to your recipient
