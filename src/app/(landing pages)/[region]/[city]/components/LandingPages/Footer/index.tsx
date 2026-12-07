@@ -15,6 +15,11 @@ const FooterLanding = ({ data, socials, contact, region, city }: Props) => {
   const urlWhatsapp = contact?.message
     ? `https://wa.me/52${contact?.tel}/?text=${contact?.message}`
     : `https://wa.me/52${contact?.tel}/?text=Informes de sus servicios de la ciudad ${city}, ${region}`;
+  const currentYear = new Date().getFullYear();
+  const copyrightText = data?.copyright?.replace(
+    /\b(19|20)\d{2}\b/,
+    String(currentYear)
+  );
   return (
     <div className="w-full h-[50vh] bg-white flex flex-col justify-end	">
       <div className=" flex justify-center xl:justify-start xl:ml-20 xl:mb-20 items-center mb-8">
@@ -43,7 +48,7 @@ const FooterLanding = ({ data, socials, contact, region, city }: Props) => {
       <div>
         <Link href="/avisoprivacidad" passHref>
           <p className="font-serif text-center font-light	 xl:text-right  mb-4 xl:mr-20	text-[11px]	2xl:text-base cursor-pointer">
-            {data?.copyright}
+            {copyrightText}
           </p>
         </Link>
       </div>

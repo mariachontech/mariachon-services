@@ -27,6 +27,7 @@ const socials = [
 ];
 
 const Footer = (props: Props) => {
+  const currentYear = new Date().getFullYear();
   return (
     <footer className="w-full h-fit py-4 bg-white">
       <div className="container mx-auto flex flex-col-reverse justify-end md:flex-row md:justify-between items-center gap-4 md:gap-0 ">
@@ -35,7 +36,7 @@ const Footer = (props: Props) => {
             Aviso de Privacidad{" "}
           </h3>
           <p className="hidden md:block text-[#9A9A9A] w-[40vw]">
-            Derechos reservados 2023 Mariachon
+            Derechos reservados {currentYear} Mariachon
           </p>
         </div>
         <div className="w-full text-center md:text-end">
