@@ -14,7 +14,7 @@ const InformeMariachis = (props: Props) => {
         precios que se ajustan a tus necesidades.
       </p>
 
-      <a href="http://www.mariachon.com" target="_blank">
+      <a href="https://mariachon.com.mx" target="_blank">
         <ButtonCTO text="Más informes" onClick={() => {}} />
       </a>
     </div>

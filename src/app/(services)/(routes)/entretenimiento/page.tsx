@@ -11,7 +11,7 @@ import Clientes from "./components/clientes";
 
 type Props = {};
 
-const entretenimiento = (props: Props) => {
+const EntretenimientoPage = (props: Props) => {
   const [visibleVideo, setVisibleVideo] = useState(false);
 
   return (
@@ -28,4 +28,4 @@ const entretenimiento = (props: Props) => {
   );
 };
 
-export default entretenimiento;
+export default EntretenimientoPage;

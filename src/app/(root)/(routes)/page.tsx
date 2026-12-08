@@ -12,7 +12,6 @@ export const metadata = {
 	referrer: "origin-when-cross-origin",
 	keywords: ["Entretenimiento", "Marketing", "Tecnología", "Mariachis"],
 	authors: [{ name: "Joss" }, { name: "Fer", url: "https://mariachon.com.mx" }],
-	colorScheme: "dark",
 	creator: "Mariachon",
 	publisher: "Mariachon",
 	formatDetection: {
@@ -42,6 +41,10 @@ export const metadata = {
 		locale: "es_MX",
 		type: "website",
 	},
+}
+
+export const viewport = {
+	colorScheme: "dark" as const,
 }
 
 export default function Home() {

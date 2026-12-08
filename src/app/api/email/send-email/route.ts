@@ -1,81 +1,81 @@
 import sgMail from "@sendgrid/mail"
 import { NextRequest, NextResponse } from "next/server"
 
-sgMail.setApiKey(process.env.NEXT_PUBLIC_API_KEY_SENDING_GRID as string)
+const apiKey =
+	process.env.SENDGRID_API_KEY ?? process.env.NEXT_PUBLIC_API_KEY_SENDING_GRID
+const templateId =
+	process.env.SENDGRID_TEMPLATE_ID ?? process.env.NEXT_PUBLIC_TEMPLETE_ID_EMAIL
+
+if (apiKey) {
+	sgMail.setApiKey(apiKey)
+}
 
 export async function POST(request: NextRequest) {
-	const dataSend = await request.json()
+	if (!apiKey || !templateId) {
+		console.error(
+			"Faltan variables de entorno de SendGrid (SENDGRID_API_KEY / SENDGRID_TEMPLATE_ID)."
+		)
+		return NextResponse.json(
+			{ message: "Servicio de correo no configurado." },
+			{ status: 500 }
+		)
+	}
 
-	console.log("hola", dataSend, process.env.NEXT_PUBLIC_API_KEY_SENDING_GRID)
+	let parsedBody: unknown
 
-	const templateEmail = process.env.NEXT_PUBLIC_TEMPLETE_ID_EMAIL
+	try {
+		parsedBody = await request.json()
+	} catch {
+		return NextResponse.json(
+			{ message: "Solicitud inválida." },
+			{ status: 400 }
+		)
+	}
 
-	let emailToSend =
-		dataSend.email === ""
-			? ["mariachonapp@gmail.com"]
-			: ["mariachonapp@gmail.com", dataSend.email]
+	if (
+		!parsedBody ||
+		typeof parsedBody !== "object" ||
+		Array.isArray(parsedBody)
+	) {
+		return NextResponse.json(
+			{ message: "Solicitud inválida." },
+			{ status: 400 }
+		)
+	}
+
+	const dataSend = parsedBody as Record<string, unknown>
+	const email =
+		typeof dataSend.email === "string" ? dataSend.email.trim() : ""
+
+	const emailToSend = email
+		? ["mariachonapp@gmail.com", email]
+		: ["mariachonapp@gmail.com"]
 
 	const msg = {
-		to: emailToSend, // Change to your recipient
-		from: " Mariachon - informes <informes@mariachon.com>", // Change to your verified sender
-		// subject: dataSend.subjectDina,
+		to: emailToSend,
+		from: " Mariachon - informes <informes@mariachon.com>",
 		html: "hola",
-		templateId: templateEmail,
+		templateId,
 		dynamic_template_data: dataSend,
 	}
 
 	try {
-		const data = await sgMail.sendMultiple(msg)
+		await sgMail.sendMultiple(msg)
 
-		console.log("Data: ", data)
-
-		if (data) {
-			return NextResponse.json(
-				{
-					message: `La información ha sido enviada al correo indicado de forma exitoza, gracias...`,
-				},
-				{ status: 200 }
-			)
-		}
+		return NextResponse.json(
+			{
+				message: `La información ha sido enviada al correo indicado de forma exitosa, gracias...`,
+			},
+			{ status: 200 }
+		)
 	} catch (error) {
-		console.log(error)
-		return new NextResponse("Internal error", { status: 500 })
+		console.error(
+			"SendGrid error:",
+			error instanceof Error ? error.message : "unknown error"
+		)
+		return NextResponse.json(
+			{ message: "No se pudo enviar el correo." },
+			{ status: 500 }
+		)
 	}
 }
-
-// const newLead = (req, res) => {
-// 	if (req.method !== "POST") {
-// 		return res.status(400).json({ error: "Method not allowed" })
-// 	}
-
-// 	/// .toLocaleString('mx')
-
-// 	const dataSend = req.body
-// 	const templateEmail = process.env.TEMPLETE_ID_EMAIL
-
-// 	let emailToSend =
-// 		req.body.email === ""
-// 			? ["informes@mariachon.com"]
-// 			: ["informes@mariachon.com", req.body.email]
-
-// 	if (req.method === "POST") {
-// 		const msg = {
-// 			to: emailToSend, // Change to your recipient
-// 			from: " Mariachon - informes <informes@mariachon.com>", // Change to your verified sender
-// 			// subject: dataSend.subjectDina,
-// 			html: "hola",
-// 			templateId: templateEmail,
-// 			dynamic_template_data: dataSend,
-// 		}
-
-// 		sgMail
-// 			.sendMultiple(msg)
-// 			.then((dat) =>
-// 				res.status(200).json({
-// 					message: `La información ha sido enviada al correo indicado de forma exitoza, gracias...`,
-// 					dat,
-// 				})
-// 			)
-// 			.catch((error) => res.status(400).json(error))
-// 	}
-// }

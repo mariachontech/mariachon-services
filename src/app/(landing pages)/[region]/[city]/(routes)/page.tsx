@@ -12,6 +12,7 @@ import { LandingForm } from "../components/landing-form";
 import { urlForImage } from "../../../../../../sanity/lib/image";
 
 import { Metadata, ResolvingMetadata } from "next";
+import { notFound } from "next/navigation";
 
 type Props = {
   params: {
@@ -67,7 +68,11 @@ export async function generateMetadata(
     region,
     city
   );
-  const landingdata = await landingdataArray[0];
+  const landingdata = landingdataArray[0];
+
+  if (!landingdata) {
+    notFound();
+  }
 
   // optionally access and extend (rather than replace) parent metadata
   const previousImages = (await parent).openGraph?.images || [];
@@ -104,6 +109,10 @@ export async function generateMetadata(
 
 const page = async ({ params: { region, city } }: Props) => {
   const data: DataPage[] = await getPageByRegionAndCity(region, city);
+
+  if (!data || data.length === 0) {
+    notFound();
+  }
 
   const {
     header,

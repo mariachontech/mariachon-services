@@ -21,8 +21,6 @@ import ReCAPTCHA from "react-google-recaptcha"
 
 import { Contact, Header } from "../../../../../../types"
 
-import { client } from "../../../../../../sanity/lib/client"
-
 import { validateEmail } from "../../../../../utils/utils"
 
 const formSchema = z.object({
@@ -74,154 +72,107 @@ export function LandingForm({ data, region, city, contact }: Props) {
 
 	// 2. Define a submit handler.
 
-	const [dataLead, setDataLead] = useState({})
-	let toastId: any
-	async function onSubmit(values: LandingValues) {
-		toastId = toast.loading("Enviando correo...")
-		setLoading(true)
+	const pendingValues = useRef<LandingValues | null>(null)
 
+	async function onSubmit(values: LandingValues) {
 		if (values.email !== "") {
 			const emailValid = validateEmail(values?.email as string)
 
 			if (!emailValid) {
-				toast.dismiss(toastId)
 				toast.error("Correo invalido, favor de corregir.")
-				setLoading(false)
 
 				return
 			}
 		}
 
-		setDataLead({
-			...values,
-		})
-
+		pendingValues.current = values
+		setLoading(true)
 		recaptchaRef?.current?.execute()
-		toast.dismiss(toastId)
 	}
 
 	const saveDataAndSendEmail = async (values: LandingValues) => {
-		toastId = toast.loading("Enviando correo...")
+		const toastId = toast.loading("Enviando correo...")
 
-		const doc = {
-			_type: "leadSchema",
-			name: values.name,
-			tel: values.tel,
-			email: values.email,
-			date: values.dateOfEvent,
-			time: values.timeOfEvent,
-			status: ["Prospecto"],
-			region: region || "PUE",
-			city: city || "Puebla",
-		}
+		try {
+			const leadResponse = await fetch("/api/leads", {
+				method: "POST",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({
+					...values,
+					region: region || "PUE",
+					city: city || "Puebla",
+				}),
+			})
 
-		const getLead = await client.fetch(
-			`*[_type == "leadSchema" && (email == $emailF || tel == $telF)][0]`,
-			{
-				emailF: values.email,
-				telF: values.tel,
+			if (!leadResponse.ok) {
+				throw new Error("No se pudo guardar el lead")
 			}
-		)
 
-		let getNewOrUpdatedLead
+			const response = await fetch("/api/email/send-email", {
+				method: "POST",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({
+					...values,
+					region: region || "PUE",
+					city: city || "Puebla",
+				}),
+			})
 
-		if (!getLead) {
-			getNewOrUpdatedLead = await client.create(doc as any)
-		} else {
-			const note = [
-				{
-					style: "normal",
-					_key: "4880b347ca12",
-					markDefs: [],
-					children: [
-						{
-							_key: "206ece9dabe5",
-							_type: "span",
-							marks: [],
-							text: "Prospecto ya habia mandado mensaje...",
-						},
-					],
-					_type: "block",
-				},
-			]
+			const dataResponse = await response.json().catch(() => ({}))
 
-			getNewOrUpdatedLead = client
-				.patch(getLead._id) // Document ID to patch
-				.set({ note }) // Shallow merge
-				.commit() // Perform the patch and return a promise
-				.then(() => {
-					console.log("Hurray, the lead is updated! New document:")
-				})
-				.catch((err) => {
-					console.error("Oh no, the update failed: ", err.message)
-					setLoading(false)
-				})
-		}
-
-		if (getNewOrUpdatedLead) {
-			try {
-				const response = await fetch("/api/email/send-email", {
-					method: "POST",
-					body: JSON.stringify({
-						...values,
-						region: region || "PUE",
-						city: city || "Puebla",
-					}),
-				})
-				toast.dismiss(toastId)
-
-				const dataResponse = await response.json()
-
-				toast.success(dataResponse.message || "ok")
-				form.reset()
-			} catch (error) {
-				toast.error("No se pudo enviar el correo, favor de intentar más tarde.")
-			} finally {
-				form.reset()
-				setLoading(false)
+			if (!response.ok) {
+				throw new Error(dataResponse?.message || "No se pudo enviar el correo")
 			}
+
+			toast.dismiss(toastId)
+			toast.success(dataResponse.message || "Información enviada correctamente.")
+			form.reset()
+		} catch {
+			toast.dismiss(toastId)
+			toast.error("No se pudo enviar la información, favor de intentar más tarde.")
+		} finally {
+			setLoading(false)
 		}
 	}
 	const recaptchaRef = useRef<ReCAPTCHA>(null)
 	const [loading, setLoading] = useState<boolean>(false)
 
 	async function onReCAPTCHAChange(token: string | null) {
-		// Server function to verify captcha
-		toastId = toast.loading("Enviando correo...")
+		if (!token) {
+			setLoading(false)
+			toast.error("No se pudo validar el captcha, favor de intentar de nuevo.")
+			return
+		}
+
+		const toastId = toast.loading("Enviando correo...")
 
 		try {
 			const verifyCaptcha = await fetch("/api/register", {
 				method: "POST",
+				headers: { "Content-Type": "application/json" },
 				body: JSON.stringify({ token }),
 			})
 
-			const verify = await verifyCaptcha.json()
+			const verify = await verifyCaptcha.json().catch(() => ({}))
 
-			if (verify) {
-				console.log("Verified captcha", token)
-				toast.dismiss(toastId)
-
-				saveDataAndSendEmail(dataLead as LandingValues)
-				//setLoading(false)
+			if (!verify?.success) {
+				throw new Error("captcha_failed")
 			}
-		} catch (error) {
+
+			const values = pendingValues.current
+			pendingValues.current = null
+			toast.dismiss(toastId)
+
+			if (values) {
+				await saveDataAndSendEmail(values)
+			} else {
+				setLoading(false)
+			}
+		} catch {
+			toast.dismiss(toastId)
 			toast.error("Algo paso, favor de intentar más tarde.")
-		} finally {
-			setDataLead({})
+			setLoading(false)
 		}
-
-		// verifyCaptcha(token)
-		// 	.then(() => {
-
-		// 	})
-		// 	.catch(() => {
-		// 		toast.error("Algo paso, favor de intentar más tarde.")
-		// 		console.log("Failed captcha")
-		// 	})
-		// 	.finally(() => {
-		// 		setDataLead({})
-		// 		setLoading(false)
-		// 	})
 	}
 
 	return (
@@ -239,6 +190,12 @@ export function LandingForm({ data, region, city, contact }: Props) {
 						size="invisible"
 						sitekey={process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY as string}
 						onChange={onReCAPTCHAChange}
+						onErrored={() => {
+							setLoading(false)
+							toast.error(
+								"No se pudo cargar el captcha, favor de intentar de nuevo."
+							)
+						}}
 					/>
 					<div className="flex flex-row justify-center items-center md:gap-2  gap-1 ">
 						<div className="w-1/2">
